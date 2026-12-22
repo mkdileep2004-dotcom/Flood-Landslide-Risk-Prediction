@@ -1,6 +1,6 @@
 # Flood and Landslide
 
-Explore how rainfall, terrain and population exposure affect flood and landslide risk estimates. The interactive map currently covers 14 districts in Kerala, India.
+Explore how rainfall, terrain and population exposure affect flood and landslide risk estimates. The interactive map currently covers all 31 districts in Karnataka, India.
 
 ## Open the dashboard
 
@@ -28,4 +28,4 @@ Retraining updates the Python model file. The interactive map uses a separate em
 
 ## Data sources
 
-[Open-Meteo](https://open-meteo.com/) supplies weather data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dashboard sums hourly rainfall for the 24-hour forecast. District boundaries are adapted from [India Maps Data](https://github.com/udit-001/india-maps-data).
+[Open-Meteo](https://open-meteo.com/) supplies weather data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dashboard sums hourly rainfall for the 24-hour forecast. District boundaries are adapted from [LGD district boundaries](https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/districts). Bengaluru South is shown with its former name, Ramanagara.
