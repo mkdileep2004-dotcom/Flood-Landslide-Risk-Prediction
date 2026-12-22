@@ -1,14 +1,14 @@
 district,flood_report_days,landslide_report_days
-Bagalkote,1,0
+Bagalkote,2,0
 Ballari,1,0
 Belagavi,8,2
-Bengaluru Rural,1,0
+Bengaluru Rural,2,0
 Bengaluru South (Ramanagara),0,0
-Bengaluru Urban,5,1
+Bengaluru Urban,6,1
 Bidar,3,0
 Chamarajanagara,1,0
 Chikkaballapura,6,1
-Chikkamagaluru,1,0
+Chikkamagaluru,1,3
 Chitradurga,2,0
 Dakshina Kannada,6,18
 Davanagere,2,0
@@ -20,7 +20,7 @@ Kalaburagi,6,0
 Kodagu,6,0
 Kolar,0,0
 Koppal,3,0
-Mandya,3,0
+Mandya,4,0
 Mysuru,3,0
 Raichur,4,0
 Shivamogga,7,1

@@ -39,6 +39,11 @@ for row in csv.DictReader(ifi.open(encoding='utf-8-sig')):
     d=datetime.datetime.strptime(row['Start Date'][:10],'%d-%m-%Y').date()
     if not 2007<=d.year<=2023:continue
     cause=row['Main Cause'].lower()
+    # Manually reviewed IMD damage descriptions with a single named district.
+    if row['UEI'] in {'UEI-IMD-FL-'+x for x in
+                       ['2010-0055','2016-0067','2017-0052','2017-0062']}:
+        assert len(codes)==1 and re.search('inundated|submerged',row['Extent of damage '],re.I)
+        cause='flood (damage description)'
     if 'flood' not in cause and not re.search('land *slide',cause):continue
     duration=int(row['Duration(Days)'])
     end=datetime.datetime.strptime(row['End Date'][:10],'%d-%m-%Y').date()
@@ -61,6 +66,12 @@ for row in csv.DictReader(ifi.open(encoding='utf-8-sig')):
             continue
         if 'flood' in cause:add(k,d,'flood',row['UEI'])
         if single and re.search('land *slide',cause):add(k,d,'landslide',row['UEI'])
+# District Disaster Management Plan 2022–23, History field (23).
+# Merge multiple slides and reactivations on one district day.
+for day,tables in [('2021-06-18',[31,32,33,35]), ('2021-07-18',[30,34,36,37,38,39]),
+                   ('2021-07-24',[40,41])]:
+    for table in tables:
+        add('532',datetime.date.fromisoformat(day),'landslide',f'CKM-DDMP-2022-23-T2.{table}')
 for row in csv.DictReader(gl.open(encoding='utf-8-sig')):
     if row['country_name']!='India' or row['landslide_category'] not in ['landslide','mudslide']:continue
     point=Point(float(row['longitude']),float(row['latitude']))

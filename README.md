@@ -9,11 +9,19 @@ Explore Karnataka rainfall and recorded hazard history. The [dashboard](docs/ind
 | Data | Coverage | Dataset |
 |---|---|---|
 | ERA5 reanalysis | 192,479 daily district-point rows, 31 districts | [Daily panel](hazard/hazards.csv) |
-| Flood | 103 district start dates in 28 districts | [Reports with source IDs](hazard/reports.csv) |
-| Landslide | 35 district start dates in 9 districts | [District coverage](hazard/coverage.csv) |
+| Flood | 107 district start dates in 28 districts | [Reports with source IDs](hazard/reports.csv) |
+| Landslide | 38 district report dates in 10 districts | [District coverage](hazard/coverage.csv) |
 | Longer inventory reports | 171 district assignments excluded from daily training | [Long reports](hazard/long_reports.csv) |
 
 Each report day is one district, date and hazard. A storm can affect multiple districts. A blank reference or zero count means no match under our filters. It does not demonstrate absence. In particular, Bengaluru South, Kolar and Vijayanagara have no usable short flood report. No historical label is generated from rainfall.
+
+## Government records review
+
+The [review log](hazard/gap_review.csv) covers all 25 previous gaps. Only Chikkamagaluru gained training dates. The [district disaster plan](https://cdn.s3waas.gov.in/s367d96d458abdef21792e6d8e590244e7/uploads/2023121818.pdf) lists 12 landslide and reactivation entries in tables 2.30–2.41. We used the individual History fields, including June dates despite the July–August overview. Multiple entries collapse to three days. The [ISRO atlas](https://www.isro.gov.in/media_isro/pdf/LandslideAtlas_new_2023.pdf) confirms Kodagu landslides in the third week of August 2018 (figure 40). Twenty other landslide districts remain unresolved in the screened sources.
+
+IMD records from the India Flood Inventory list Kolar and Ramanagara in monthly multi-district summaries. UEI-IMD-FL-2008-0058 names Hadagali and Hospet in former Ballari. These are regional or period references only. The five-day 2007 report UEI-IMD-FL-2007-0070 describes inundation across a broad area without establishing local dates for the missing districts.
+
+Four additional single-district IMD reports explicitly described inundation or submergence in the damage field. See [preparation code](hazard/prepare.py) for their IDs. Both held-out AUCs fell slightly from 0.737 and 0.778 after expanding the samples.
 
 ## What the models measure
 
@@ -21,8 +29,8 @@ The dashboard compares current rainfall patterns with statewide patterns on repo
 
 | Hazard | 2007–15 report days | 2016–23 report days | Held-out report vs background ROC AUC |
 |---|---:|---:|---:|
-| Flood | 38 | 65 | 0.737 |
-| Landslide | 23 | 12 | 0.778 |
+| Flood | 39 | 68 | 0.728 |
+| Landslide | 23 | 15 | 0.761 |
 
 This tests retrospective ranking with reanalysis, not future forecast accuracy. The landslide test is especially small. Multiple districts can share one event and reporting varies by year. Both final models are refitted on the entire panel. No district-specific calibration, exposure, damage or vulnerability estimate is available.
 

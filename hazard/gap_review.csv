@@ -1,0 +1,26 @@
+district,hazard,status,source_or_screen,detail
+Bagalkote,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Ballari,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Bengaluru Rural,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Bengaluru South (Ramanagara),flood,context only,UEI-IMD-FL-2020-0037|UEI-IMD-FL-2020-0039|UEI-IMD-FL-2020-0040|UEI-IMD-FL-2020-0042|UEI-IMD-FL-2020-0043,"IMD lists Ramanagara in five monthly rain and flood reports in 2020 (April, June, July, September and October). Local onset is unknown."
+Bengaluru South (Ramanagara),landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Bidar,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Chamarajanagara,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Chikkamagaluru,landslide,trained,CKM-DDMP-2022-23 Tables 2.30–2.41,"District plan tables 2.30–2.41 document slides and reactivations on 18 June, 18 July and 24 July 2021."
+Chitradurga,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Davanagere,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Gadag,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Kalaburagi,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Kodagu,landslide,context only,ISRO Landslide Atlas Fig. 40,ISRO documents landslides in the third week of August 2018. The figure gives no exact date.
+Kolar,flood,context only,UEI-IMD-FL-2020-0037|UEI-IMD-FL-2020-0038|UEI-IMD-FL-2020-0042,"IMD lists Kolar in four monthly rain and flood reports in 2020 (April, May, September and October). Local onset is unknown."
+Kolar,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Koppal,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Mandya,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Mysuru,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Raichur,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Tumakuru,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Udupi,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Vijayanagara,flood,context only,UEI-IMD-FL-2008-0058,The August 2008 IMD flood report for undivided Ballari names Hadagali and Hospet. It spans 28 days without a local onset date.
+Vijayanagara,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Vijayapura,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
+Yadgir,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.

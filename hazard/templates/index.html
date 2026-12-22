@@ -53,6 +53,10 @@ Next 24 hours · Rainfall ranks · Historical report comparison · Never use for
 <p>Each row shows one weather point. Ranks compare the next 24 hours and preceding 72 hours of precipitation with reported events statewide. A rank of 80 means the rainfall score meets or exceeds 80% of report days. It does not mean an 80% chance of disaster.</p>
 <section style="overflow:auto;width:100%"><table><thead><tr><th>District</th><th>Point</th><th>°C</th><th>RH %</th><th>15 min rain (mm)</th><th>24 h (mm)</th><th>Past 72 h (mm)</th><th>Flood days</th><th>Slide days</th><th>Flood rank</th><th>Slide rank</th></tr></thead><tbody id="rows"></tbody></table></section>
 <button onclick="save()">Export district summary ↓</button></details>
+<details open><summary>Government records · 2007–2023</summary>
+<p>Training includes 107 flood report days across 28 districts and 38 landslide report days across 10 districts. A missing date leaves the rank unavailable. It does not imply safety.</p>
+<ul><li><strong>Bengaluru South (Ramanagara)</strong> · IMD lists Ramanagara in five monthly rain and flood reports in 2020 (April, June, July, September and October). Local onset is unknown.</li><li><strong>Kolar</strong> · IMD lists Kolar in four monthly rain and flood reports in 2020 (April, May, September and October). Local onset is unknown.</li><li><strong>Vijayanagara</strong> · The August 2008 IMD flood report for undivided Ballari names Hadagali and Hospet. It spans 28 days without a local onset date.</li><li><strong>Kodagu</strong> · ISRO documents landslides in the third week of August 2018. The figure gives no exact date.</li><li><strong>Chikkamagaluru</strong> · District plan tables 2.30–2.41 document slides and reactivations on 18 June, 18 July and 24 July 2021.</li></ul>
+<p>Only the Chikkamagaluru dates above enter daily training. <a href="https://cdn.s3waas.gov.in/s367d96d458abdef21792e6d8e590244e7/uploads/2023121818.pdf">District plan</a> · <a href="https://www.isro.gov.in/media_isro/pdf/LandslideAtlas_new_2023.pdf">ISRO atlas, figure 40</a> · <a href="https://github.com/mkdileep2004-dotcom/Flood-Landslide-Risk-Prediction/blob/main/hazard/gap_review.csv">Review all 25 gaps and source IDs</a></p></details>
 <details open><summary>How to read this map</summary>
 <p>Rainfall ranks use two statewide models trained on 2007–2023 reports and ERA5 reanalysis. Lower is below 50, middle is 50 to below 90, and upper is 90 or above. These describe rainfall patterns only. Gray means no matching report or no current weather. Missing records cannot establish safety.</p>
 <p>Report history excludes inventory periods over seven days and counts distinct district start dates in the selected sources. Locations and reporting practices vary, especially across changed district boundaries. A single event can cover several districts. Live weather uses a rolling window instead of historical local calendar days. No vulnerability or damage estimate is made.</p>
@@ -122,7 +126,7 @@ function rank(i,j){
 }
 function area(i){
  const n=days(i)[mode].length,r=rank(i,mode);
- return live?(r===null?'Unavailable':r<50?'Lower':r<90?'Middle':'Upper'):(!n?'No record':n<3?'1–2 days':n<10?'3–9 days':'10+ days');
+ return live?(r===null?'Unavailable':r<50?'Lower':r<90?'Middle':'Upper'):(!n?'No dated match':n<3?'1–2 days':n<10?'3–9 days':'10+ days');
 }
 function summary(i){
  const w=available(i);
@@ -134,7 +138,7 @@ function save(){
 }
 function paint(){
  const palette=['#32967e','#efaf39','#d45242','#96a4ad'];
- const labels=live?['Lower','Middle','Upper','Unavailable']:['1–2 days','3–9 days','10+ days','No record'];
+ const labels=live?['Lower','Middle','Upper','Unavailable']:['1–2 days','3–9 days','10+ days','No dated match'];
  const counts=[0,0,0,0];
  ['auto','manual','water','earth'].forEach((id,i)=>el(id).setAttribute('aria-pressed',[live,!live,!mode,!!mode][i]));
  el('guide').textContent=live?'Relative rainfall scores only · Gray means insufficient data.':'2007–2023 · Short reports only · Counts reflect source coverage.';
@@ -147,7 +151,7 @@ function paint(){
  });
  geo.append(shapes[selected]);
  el('levels').innerHTML=labels.map((l,j)=>'<span><i style="background:'+palette[j]+'"></i>'+l+' ('+counts[j]+')</span>').join('');
- el('scores').innerHTML=days(selected).map((a,j)=>'<p><b>'+(live?'Rank '+(rank(selected,j)?.toFixed(1)??'—'):'')+'</b>'+(j?'Landslide':'Flood')+' · '+(a.length?a.length+' report days':'No record')+(a.length?'<br>Latest start · '+a.at(-1):'')+'</p>').join('');
+ el('scores').innerHTML=days(selected).map((a,j)=>'<p><b>'+(live?'Rank '+(rank(selected,j)?.toFixed(1)??'—'):'')+'</b>'+(j?'Landslide':'Flood')+' · '+(a.length?a.length+' report days':'No dated match')+(a.length?'<br>Latest start · '+a.at(-1):'')+'</p>').join('');
  el('rows').innerHTML=points.map((p,i)=>'<tr><td><button onclick="choose('+i+');document.querySelector(&quot;#atlas&quot;).scrollIntoView()">'+geography[i][0]+'</button></td>'+summary(i).slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
 }
 view(true);refresh();
