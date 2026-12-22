@@ -1,0 +1,210 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Watershed · Flood and landslide risk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f2;color:#133b38;font:16px/1.55 system-ui}
+header{background:#103d3a;color:white;padding:36px 0;border-bottom:5px solid #7cd4bd}
+main,section{width:min(94%,1000px);margin:auto}small{letter-spacing:2px;color:#a1ead8;font-weight:700}
+h1{font:clamp(28px,5vw,46px) Georgia;margin:12px 0}nav{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}
+button,input{font:inherit;color:inherit;border:1px solid #b4cbc6;background:white;border-radius:9px;padding:9px 14px}
+button{cursor:pointer}button:hover,button:last-child{background:#156258;color:white}
+div,form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+form,article,details{background:white;padding:22px;border-radius:14px}
+label{font-size:14px;font-weight:600}input{width:100%;margin:6px 0;font-size:18px}
+input[type=range]{accent-color:#156258;padding:0}aside{display:grid;gap:16px}
+article{border-left:5px solid var(--color);color:var(--color)}h2{margin:0;font-size:21px}
+strong{font-size:36px}b{float:right}meter{width:100%;height:24px}details{margin:20px 0}summary{cursor:pointer}
+@media(max-width:740px){div{grid-template-columns:1fr}form{padding:13px;gap:10px}}
+
+#atlas{margin-top:22px;background:white;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+#geo{background:#e2f1f4;display:block;width:100%;height:100%;max-height:530px}
+#geo path{cursor:pointer;stroke:white;stroke-width:1.5;stroke-linejoin:round}
+#geo path:hover,#geo path.active{stroke:#102f3c;stroke-width:3}
+#info{padding:24px}#info p{font-size:14px;margin:10px 0}#info nav{margin:14px 0}
+#info button{background:white;color:#13413a;padding:7px 13px}
+#info button[aria-pressed=true]{background:#13413a;color:white}
+select{display:block;width:100%;font:inherit;border:1px solid #accac4;padding:10px;border-radius:8px;color:inherit;background:white}
+#levels{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:14px 0}
+i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+#scores{display:block}#scores p{border-bottom:1px solid #dee8e5;padding:7px 0}
+#info a{color:#195866}#info h2{font-size:25px}
+@media(max-width:740px){#atlas{grid-template-columns:1fr}#geo{height:355px}#info{padding:16px}}
+[hidden]{display:none!important}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 6px;text-align:left;border-bottom:1px solid #dae8e5;white-space:nowrap}td button:last-child{background:none;color:#146456;padding:0;border:0;text-decoration:underline}#conditions{background:#edf6f5;padding:10px;border-radius:8px}#conditions:empty{display:none}#status{font-weight:600}#geo{align-self:center}summary{font-weight:650}</style>
+<header><section><small>WATERSHED / SCENARIO LAB</small><h1>Flood &amp; landslide risk</h1>
+Next 24 hours · Experimental scores · Synthetic training data · Never use for emergency decisions</section></header>
+<main><section id="atlas" style="width:100%">
+<svg id="geo" viewBox="0 0 330 470" aria-label="Kerala district risk simulation" xmlns="http://www.w3.org/2000/svg">
+<text x="270" y="36" fill="#365867" text-anchor="middle">↑ N</text>
+<text x="53" y="310" fill="#598394" font-size="13" transform="rotate(52 53 310)">Arabian Sea</text>
+</svg>
+<header id="info" style="background:white;color:inherit;border:none">
+<h2>Kerala risk map</h2>
+<p><button id="auto" onclick="view(true)">Weather</button> <button id="manual" onclick="view(false)">Simulation</button></p>
+<p id="status" role="status"></p><button id="refresh" onclick="refresh()">Refresh weather</button>
+<p id="conditions"></p><p id="guide"></p>
+<nav><button id="water" onclick="layer(0)">Flood</button><button id="earth" onclick="layer(1)">Landslide</button></nav>
+<section id="levels" style="width:100%"></section>
+<label>Selected district<select id="district"></select></label>
+<section id="scores" style="width:100%" aria-live="polite"></section>
+<p><a href="https://open-meteo.com/">Weather by Open-Meteo</a> · Refreshes every 15 minutes while open.</p>
+<button id="reset" onclick="restore()">Reset map</button>
+<p><a href="https://github.com/udit-001/india-maps-data" target="_blank" rel="noopener">District boundaries · India Maps Data</a></p>
+</header></section><details open><summary>District weather &amp; experimental risk scores</summary>
+<p>One modelled weather point per district. Rain totals cover 24 hourly intervals from the current UTC hour. Gray means missing, expired or outside the model range. Readings expire after 90 minutes.</p>
+<section style="width:100%;overflow:auto"><table><thead><tr><th>District</th><th>Point</th><th>°C</th><th>RH %</th><th>Rain mm / 15 min</th><th>24 h mm</th><th>Flood</th><th>Landslide</th></tr></thead><tbody id="rows"></tbody></table></section></details>
+<section id="sandbox" style="width:100%" hidden><h2 id="editing" style="margin-top:26px"></h2><nav><button onclick="preset([100,80,105,25,8000,.75])">Default example</button>
+<button onclick="preset([12,35,40,10,4000,.45])">Dry day</button>
+<button onclick="preset([140,90,125,5,9000,.85])">High river</button>
+<button onclick="preset([125,95,55,48,7000,.9])">Steep hillside</button>
+<button onclick="save()">Download results ↓</button></nav>
+<div><form id=controls onsubmit="return false"></form><aside id=results aria-live=polite></aside></div></section>
+<details open><summary>How to read the results</summary><p>In Simulation mode, move a slider or type a number to update both predictions. Change population to see how exposure affects risk while the event probabilities stay the same.</p>
+Risk index = probability × population ÷ 10,000 × vulnerability × 100. Moderate begins at 15 and high at 40. These illustrative bands do not predict casualties. The two events can occur together.</details>
+<details><summary>Training and evaluation</summary>Two logistic regression models trained on 10,950 simulated site-days in 2022 and tested on 10,950 in 2023 at the same 30 fictional sites. Weather mode uses forecast rain only. Temperature, humidity and recent rainfall are shown for context. These scores have no validation for Kerala. All calculations run on this device.</details></main>
+<script>
+const fields={"rain_mm": ["Forecast rain \u00b7 next 24 h (mm)", 0, 200, 1, 100], "soil_pct": ["Soil saturation (%)", 0, 100, 1, 80], "river_pct": ["River stage (% bankfull)", 0, 130, 1, 105], "slope_deg": ["Slope (degrees)", 0, 50, 1, 25], "population": ["Exposed population", 0, 10000, 1, 8000], "vulnerability": ["Vulnerability (0\u20131)", 0, 1, 0.01, 0.75]}, models={"flood": {"bias": -7.9630411600125335, "weights": {"rain_mm": 0.031049398110427173, "soil_pct": 0.023097499108217213, "river_pct": 0.0625639303654397, "slope_deg": -0.03871897033282866}}, "landslide": {"bias": -8.724682972114016, "weights": {"rain_mm": 0.029221113386833693, "soil_pct": 0.04322905676343482, "river_pct": -0.0012900826069117968, "slope_deg": 0.10579017142058246}}};
+const form=document.querySelector('form'), output=document.querySelector('aside');
+function calculate(x){
+ const rows=[];
+ for(const [name,m] of Object.entries(models)){
+ let z=m.bias;
+ for(const [k,w] of Object.entries(m.weights))z+=x[k]*w;
+ const p=1/(1+Math.exp(-z)), risk=+(100*p*x.population/10000*x.vulnerability).toFixed(2);
+ rows.push([name,p,risk,risk>=40?'High':risk>=15?'Moderate':'Low']);
+ }
+ return rows;
+}
+function preset(values){
+ form.innerHTML='';
+ Object.entries(fields).forEach(([key,[title,min,max,step]],i)=>{
+ const label=document.createElement('label');
+ label.textContent=title;
+ const num=document.createElement('input'),range=document.createElement('input');
+ Object.assign(num,{type:'number',name:key,min,max,step,required:true,value:values[i]});
+ Object.assign(range,{type:'range',min,max,step,value:values[i]});
+ range.setAttribute('aria-label',title);
+ num.oninput=()=>{range.value=num.value;render()};
+ range.oninput=()=>{num.value=range.value;render()};
+ label.append(num);form.append(label);label.after(range);label.style.alignSelf='center';
+ });
+ render();
+}
+function read(){return Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,+v]))}
+function render(){
+ if(form.checkValidity()) syncMap();
+ if(!form.checkValidity()){output.textContent='Enter a valid value in each field.';return}
+ output.innerHTML=calculate(read()).map(([name,p,risk,level],i)=>
+ '<article style="--color:'+(i?'#8e5026':'#106182')+'"><h2>'+(i?'Landslide':'Flood')+'</h2><strong>'+(p*100).toFixed(1)+'%</strong> event probability<br><b>'+level+'</b>Risk index · '+risk.toFixed(2)+' / 100<meter min="0" max="100" value="'+risk+'" aria-label="'+name+' risk"></meter></article>').join('');
+}
+function save(){
+ if(!form.reportValidity())return;
+ const x=read(),csv=['synthetic,'+Object.keys(x).join(',')+',hazard,probability,risk_index,level',...calculate(x).map(row=>[true,...Object.values(x),...row].join(','))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='synthetic-risk.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+const geography=[["Kasaragod", "M75.7,61.0 73.5,61.0 68.8,63.3 64.2,63.1 63.1,64.0 63.3,66.7 59.6,68.1 57.7,67.9 54.8,70.9 51.8,71.1 54.1,76.0 53.3,77.1 53.6,78.6 53.3,80.4 53.2,80.4 52.1,79.8 51.0,81.0 47.2,69.7 38.8,51.1 36.1,48.2 32.1,39.9 30.3,34.5 30.2,35.1 28.5,30.8 30.1,29.5 28.9,29.2 28.7,30.4 27.9,28.6 29.7,26.4 27.5,28.8 23.6,19.2 25.3,20.5 24.0,18.8 23.3,19.0 21.5,14.9 21.7,14.1 23.0,14.6 28.0,11.9 31.1,12.0 31.5,12.4 32.5,12.0 33.0,11.9 33.4,11.7 33.5,10.6 33.6,10.5 34.5,11.4 34.9,10.9 35.0,10.9 35.6,13.2 32.9,16.2 35.8,17.2 34.7,18.4 39.6,18.1 40.1,20.5 38.6,21.3 39.3,23.3 41.5,23.6 43.1,22.6 43.1,19.5 45.1,20.2 45.7,21.9 47.8,22.6 49.8,21.8 49.5,22.6 50.5,22.9 48.3,25.5 50.6,27.9 54.6,27.1 54.3,28.7 55.4,29.8 54.5,31.1 55.3,30.8 56.5,33.2 58.2,33.2 61.7,28.3 62.2,28.3 65.5,30.9 66.9,30.8 65.8,32.6 63.3,31.6 62.7,32.9 61.6,33.0 61.4,35.0 62.4,37.6 64.6,37.7 64.8,39.7 67.6,40.0 68.0,43.6 70.3,43.5 71.5,42.3 71.1,40.8 72.5,39.8 75.8,40.0 76.3,41.3 76.5,42.7 73.6,44.9 70.9,44.2 70.9,44.2 70.9,48.8 72.2,50.8 76.4,52.7 75.3,55.3 77.4,59.1 77.2,59.3 75.7,61.0Z"], ["Wayanad", "M127.4,95.9 127.4,95.8 134.0,96.8 140.6,93.3 144.9,92.0 144.8,92.1 144.8,104.2 145.5,104.9 149.1,103.0 152.5,102.9 154.2,103.8 154.4,107.3 155.8,109.2 158.0,109.7 161.4,108.8 164.1,111.5 165.2,114.8 167.9,115.9 168.5,116.2 174.6,114.1 174.3,115.7 174.3,115.7 174.3,115.7 176.0,117.4 173.6,118.9 173.7,119.1 174.9,122.8 174.9,122.8 174.9,122.8 177.6,125.3 176.4,126.9 172.1,127.0 171.1,129.8 167.5,131.3 167.4,131.3 166.9,130.4 163.6,132.9 162.9,131.0 161.3,129.9 156.9,133.1 156.7,133.2 157.2,133.9 158.4,137.3 156.8,137.2 156.8,137.2 156.8,137.2 155.8,139.1 152.8,140.1 152.6,140.2 152.5,140.5 152.0,142.7 147.8,144.9 145.9,142.7 142.2,141.3 142.6,139.1 141.4,137.9 141.4,137.9 137.3,139.8 131.0,135.4 128.8,131.9 124.6,130.0 123.4,125.8 123.8,122.5 125.3,121.0 118.8,119.8 114.9,115.8 113.1,115.7 113.8,114.8 112.2,114.0 113.3,111.0 111.1,109.8 113.5,108.2 113.6,108.2 113.6,108.2 112.9,105.9 114.7,104.4 126.4,105.8 126.8,104.2 124.9,102.6 127.3,101.0 126.6,98.5 126.4,97.6 127.1,96.4 127.7,95.9 127.4,95.9Z"], ["Kozhikode", "M113.3,111.0 112.2,114.0 113.8,114.8 113.1,115.7 114.9,115.8 118.8,119.8 125.3,121.0 123.8,122.5 123.4,125.8 124.6,130.0 128.8,131.9 131.0,135.4 137.3,139.8 141.4,137.9 141.4,137.9 142.6,139.1 142.2,141.3 145.9,142.7 147.8,144.9 147.8,144.9 147.7,148.1 146.7,147.4 145.3,149.2 144.1,149.1 143.6,151.3 142.8,154.8 142.8,154.8 145.3,156.4 144.9,158.6 141.9,159.3 138.1,163.6 135.0,163.3 133.0,164.4 131.1,163.2 125.5,166.5 123.8,165.9 123.5,167.1 119.4,169.6 120.0,171.2 122.2,171.6 122.6,172.8 120.3,172.9 119.0,174.7 119.7,175.9 118.3,175.8 116.4,177.7 114.3,174.3 114.8,173.7 108.7,158.2 107.6,157.5 107.1,154.4 103.7,147.5 100.4,143.7 97.4,143.8 95.8,142.3 87.8,120.6 89.4,119.7 91.0,122.5 94.1,121.4 92.8,118.8 100.6,114.2 103.1,110.1 105.6,110.4 106.8,112.0 109.2,111.6 108.5,110.2 110.5,109.7 113.3,111.0Z"], ["Malappuram", "M147.8,144.9 152.0,142.7 152.5,140.5 152.6,140.2 152.8,140.1 155.8,139.1 156.8,137.2 156.8,137.2 156.8,137.2 158.5,139.8 158.1,143.2 161.8,141.7 162.8,143.4 165.9,144.6 167.5,143.2 173.0,146.3 175.1,145.8 174.8,147.7 179.2,151.1 184.9,152.9 183.9,154.6 187.9,154.1 188.1,156.9 186.8,158.6 187.7,160.0 185.8,161.1 185.3,162.9 178.5,166.0 178.1,169.4 177.5,169.9 173.7,169.0 173.5,171.2 174.6,172.9 174.1,178.1 171.8,178.9 172.1,180.1 167.7,181.2 166.3,182.6 166.4,184.5 162.8,184.9 161.8,186.4 161.8,186.5 162.2,187.9 164.5,187.0 166.1,187.6 165.8,189.5 166.7,190.1 170.4,190.4 169.4,192.6 166.2,192.1 165.4,196.5 166.6,197.8 166.6,199.6 162.9,198.0 160.2,198.5 158.6,201.4 156.7,201.5 155.0,198.6 154.0,200.2 152.8,200.3 152.3,199.0 150.9,199.5 150.4,198.6 148.6,201.0 146.6,200.4 146.6,202.2 145.1,201.8 144.7,203.4 143.9,202.8 143.2,205.8 141.6,206.1 140.3,206.2 138.0,205.2 138.0,205.3 136.3,207.9 138.6,210.0 137.5,213.3 137.7,213.9 138.1,215.4 138.3,215.7 138.4,215.7 138.5,215.9 140.2,216.2 140.4,216.7 140.5,217.0 140.5,217.0 140.3,217.1 140.3,217.6 140.1,217.5 138.7,219.6 136.1,220.1 134.8,220.9 132.0,221.3 131.7,221.0 129.4,221.5 124.7,210.7 116.4,177.7 118.3,175.8 119.7,175.9 119.0,174.7 120.3,172.9 122.6,172.8 122.2,171.6 120.0,171.2 119.4,169.6 123.5,167.1 123.8,165.9 125.5,166.5 131.1,163.2 133.0,164.4 135.0,163.3 138.1,163.6 141.9,159.3 144.9,158.6 145.3,156.4 142.8,154.8 142.8,154.8 143.6,151.3 144.1,149.1 145.3,149.2 146.7,147.4 147.7,148.1 147.8,144.9 147.8,144.9Z"], ["Palakkad", "M140.5,217.0 140.4,216.7 140.2,216.2 138.5,215.9 138.4,215.7 138.3,215.7 138.1,215.4 137.7,213.9 137.5,213.3 138.6,210.0 136.3,207.9 138.0,205.3 138.0,205.2 140.3,206.2 141.6,206.1 143.2,205.8 143.9,202.8 144.7,203.4 145.1,201.8 146.6,202.2 146.6,200.4 148.6,201.0 150.4,198.6 150.9,199.5 152.3,199.0 152.8,200.3 154.0,200.2 155.0,198.6 156.7,201.5 158.6,201.4 160.2,198.5 162.9,198.0 166.6,199.6 166.6,197.8 165.4,196.5 166.2,192.1 169.4,192.6 170.4,190.4 166.7,190.1 165.8,189.5 166.1,187.6 164.5,187.0 162.2,187.9 161.8,186.5 161.8,186.4 162.8,184.9 166.4,184.5 166.3,182.6 167.7,181.2 172.1,180.1 171.8,178.9 174.1,178.1 174.6,172.9 173.5,171.2 173.7,169.0 177.5,169.9 178.4,170.0 179.0,171.2 180.5,170.5 180.4,169.1 182.8,168.9 183.1,168.8 186.5,171.4 195.9,170.6 202.1,166.5 202.7,166.1 203.1,166.3 203.6,166.2 203.6,166.0 206.5,168.4 205.8,170.9 202.5,173.3 203.5,175.8 204.1,174.9 206.1,176.8 207.7,176.5 207.2,179.8 208.4,182.1 207.3,182.7 207.6,184.3 210.7,185.8 212.9,184.6 212.0,186.3 209.5,187.1 204.6,186.0 204.5,186.0 202.9,187.3 199.4,194.4 198.6,196.1 199.0,196.5 199.9,197.4 200.6,198.2 207.0,200.9 211.0,200.9 215.7,202.7 218.2,206.0 217.8,208.1 217.8,208.2 222.8,209.2 222.9,209.6 223.4,211.8 221.7,216.5 221.6,216.7 221.6,216.7 221.6,216.8 222.0,218.1 221.7,218.4 219.7,221.1 219.4,221.5 219.9,221.9 221.0,226.1 214.3,226.5 213.9,227.6 214.6,229.7 216.7,230.4 216.3,235.5 217.1,236.3 214.5,247.7 216.1,249.3 215.1,250.5 217.7,253.3 216.2,256.1 216.1,256.4 214.4,255.2 213.2,256.4 208.3,256.4 209.2,253.9 204.4,252.7 201.7,253.7 199.1,251.5 198.4,252.3 195.4,252.1 191.9,246.5 188.9,246.6 185.4,243.1 180.6,241.4 177.3,237.6 176.4,236.3 177.1,234.4 173.4,230.5 174.5,230.5 176.1,228.6 175.0,227.4 175.6,225.1 178.3,223.6 177.2,220.4 178.8,220.1 180.9,217.0 180.1,214.9 172.9,215.4 171.4,213.2 169.7,213.8 168.6,215.8 162.2,214.4 158.5,215.4 157.8,212.8 152.5,211.9 154.0,213.2 153.8,214.9 152.6,215.0 150.7,218.7 150.0,219.2 149.9,219.3 149.8,219.4 149.2,218.2 149.2,218.2 148.9,218.8 146.8,217.8 145.8,219.0 143.2,217.2 140.5,217.0 140.5,217.0Z"], ["Thrissur", "M129.4,221.5 131.7,221.0 132.0,221.3 134.8,220.9 136.1,220.1 138.7,219.6 140.1,217.5 140.3,217.6 140.3,217.1 140.5,217.0 140.5,217.0 140.5,217.0 143.2,217.2 145.8,219.0 146.8,217.8 148.9,218.8 149.2,218.2 149.2,218.2 149.8,219.4 149.9,219.3 150.0,219.2 150.7,218.7 152.6,215.0 153.8,214.9 154.0,213.2 152.5,211.9 157.8,212.8 158.5,215.4 162.2,214.4 168.6,215.8 169.7,213.8 171.4,213.2 172.9,215.4 180.1,214.9 180.9,217.0 178.8,220.1 177.2,220.4 178.3,223.6 175.6,225.1 175.0,227.4 176.1,228.6 174.5,230.5 173.4,230.5 177.1,234.4 176.4,236.3 177.3,237.6 180.6,241.4 185.4,243.1 188.9,246.6 191.9,246.5 195.4,252.1 198.4,252.3 199.1,251.5 201.7,253.7 204.4,252.7 209.2,253.9 208.3,256.4 213.2,256.4 214.4,255.2 216.1,256.4 216.2,256.1 216.5,256.3 216.3,257.3 215.7,259.3 215.8,259.5 217.7,261.6 220.1,260.2 220.1,262.4 221.9,264.1 220.4,263.3 218.8,262.6 216.8,261.7 216.3,262.1 213.8,261.5 213.4,261.6 213.2,261.6 209.7,263.2 207.6,262.2 202.5,263.6 199.1,262.0 195.1,262.7 190.8,259.8 190.8,259.8 189.7,260.7 190.4,261.6 188.5,261.7 174.8,260.7 172.4,264.5 167.2,267.0 166.4,269.1 164.4,269.5 164.5,271.8 163.5,271.5 163.2,272.1 160.8,272.5 159.4,270.0 159.4,269.8 155.4,269.4 154.8,270.7 149.8,271.6 143.6,251.8 129.4,221.5ZM222.6,264.7 222.8,264.8 222.7,264.8 222.6,264.7Z"], ["Idukki", "M237.5,263.9 237.7,263.3 237.9,262.8 237.0,261.6 242.0,258.9 242.1,259.1 245.8,256.8 250.5,254.2 255.9,254.7 255.2,258.3 258.7,263.6 258.3,267.0 260.8,266.8 261.2,266.8 261.9,268.2 259.8,271.5 259.1,277.7 259.1,277.8 256.4,277.0 253.2,278.1 253.1,278.2 252.8,281.2 258.8,287.1 257.9,288.8 258.9,289.6 259.7,293.6 257.1,294.8 254.3,299.5 254.5,301.5 253.7,302.2 256.2,304.8 254.7,305.5 254.6,307.7 256.5,308.4 257.1,310.2 254.7,311.2 255.7,313.1 254.4,315.5 254.8,317.0 252.8,317.8 253.1,320.5 250.5,324.2 250.2,325.1 249.2,328.7 249.4,328.8 253.3,328.7 255.8,331.8 259.4,332.7 264.1,329.7 265.3,330.1 264.9,332.0 266.3,332.7 268.4,329.8 268.9,330.4 268.0,330.5 268.3,332.2 267.3,333.3 268.8,334.7 268.8,335.3 270.8,338.1 272.3,337.3 272.5,337.6 273.5,339.1 272.2,340.4 271.5,344.1 270.0,344.7 269.2,344.2 268.7,344.2 268.1,344.9 266.5,347.6 266.3,348.0 266.3,348.0 266.3,348.0 266.3,348.0 266.3,349.2 266.1,352.6 266.0,353.5 264.8,356.3 262.4,356.3 262.3,358.9 260.6,360.1 260.6,362.7 257.3,361.0 256.1,361.7 254.9,360.4 257.0,351.8 256.0,350.1 254.6,347.4 253.3,345.2 253.3,345.1 250.8,344.6 250.6,342.8 249.3,343.8 248.0,342.9 246.0,344.1 242.7,343.2 241.1,343.9 238.7,345.3 239.2,348.3 233.7,349.1 233.6,349.1 233.6,349.1 234.4,345.8 229.5,343.6 230.0,343.4 230.9,343.1 230.4,340.2 228.8,339.1 227.7,341.1 223.1,337.9 222.8,336.2 221.3,336.1 220.9,332.0 222.3,331.4 222.0,327.0 223.0,326.6 225.6,328.6 226.2,327.9 224.5,325.7 225.4,324.7 222.9,322.3 221.5,318.3 219.4,316.5 218.8,317.1 213.6,311.1 210.7,309.3 208.3,308.3 207.1,309.6 201.5,306.3 201.0,306.1 197.6,306.0 195.8,304.9 195.9,304.6 196.0,304.3 196.2,303.7 196.2,300.1 195.9,298.7 196.2,298.6 196.5,298.5 197.8,297.9 201.1,298.8 202.7,299.0 202.8,298.9 201.4,297.6 205.3,294.4 204.2,292.7 204.6,291.5 207.5,290.9 209.5,291.9 209.3,289.0 211.2,286.5 215.3,288.7 216.7,287.6 212.4,285.8 209.8,283.4 215.1,283.7 214.3,281.8 215.5,281.1 219.2,282.7 219.4,280.5 225.4,272.2 231.5,274.0 235.0,272.1 235.1,272.1 240.0,272.3 241.5,271.5 239.0,268.8 236.0,269.2 234.2,267.8 238.4,266.0 237.6,263.8 237.5,263.9Z"], ["Ernakulam", "M154.8,270.7 155.4,269.4 159.4,269.8 159.4,270.0 160.8,272.5 163.2,272.1 163.5,271.5 164.5,271.8 164.4,269.5 166.4,269.1 167.2,267.0 172.4,264.5 174.8,260.7 188.5,261.7 190.4,261.6 189.7,260.7 190.8,259.8 190.8,259.8 195.1,262.7 199.1,262.0 202.5,263.6 207.6,262.2 209.7,263.2 213.2,261.6 213.4,261.6 213.8,261.5 216.3,262.1 216.8,261.7 218.8,262.6 220.4,263.3 221.9,264.1 222.3,264.2 222.6,264.7 222.7,264.8 223.7,266.2 223.9,266.6 224.0,266.6 226.7,266.2 230.9,268.1 237.5,264.1 237.5,263.9 237.6,263.8 238.4,266.0 234.2,267.8 236.0,269.2 239.0,268.8 241.5,271.5 240.0,272.3 235.1,272.1 235.0,272.1 231.5,274.0 225.4,272.2 219.4,280.5 219.2,282.7 215.5,281.1 214.3,281.8 215.1,283.7 209.8,283.4 212.4,285.8 216.7,287.6 215.3,288.7 211.2,286.5 209.3,289.0 209.5,291.9 207.5,290.9 204.6,291.5 204.2,292.7 205.3,294.4 201.4,297.6 202.8,298.9 202.7,299.0 201.1,298.8 197.8,297.9 196.5,298.5 196.2,298.6 195.9,298.7 196.2,300.1 196.2,303.7 196.0,304.3 195.9,304.6 195.6,304.4 195.2,304.5 194.2,304.8 194.7,306.3 191.1,305.7 191.1,307.8 189.2,308.0 188.6,309.9 187.9,310.0 187.7,310.0 187.7,310.0 187.0,307.9 185.1,307.7 183.8,305.0 180.6,305.8 178.9,305.2 174.6,307.8 172.1,305.6 170.7,306.2 170.6,306.3 168.6,301.6 166.6,302.2 163.1,301.1 163.1,304.7 162.0,305.0 161.5,307.1 162.4,309.0 161.3,311.1 161.7,314.9 157.2,294.3 157.5,291.8 155.5,290.1 150.3,271.8 154.8,270.7Z"], ["Alappuzha", "M161.3,311.1 162.4,309.0 161.5,307.1 162.0,305.0 163.1,304.7 163.1,301.1 166.6,302.2 168.6,301.6 170.6,306.3 171.4,308.0 169.8,310.7 171.4,314.9 170.9,320.3 173.5,321.4 172.5,335.2 174.6,333.7 175.9,335.0 179.8,333.8 179.7,335.8 181.1,336.2 181.2,339.2 184.1,340.3 182.7,345.6 182.7,345.6 184.3,346.4 183.8,349.5 183.8,349.7 183.8,349.7 184.6,349.9 184.1,352.3 184.1,352.3 184.1,352.3 184.1,352.4 185.4,353.4 185.4,353.5 184.8,354.7 181.5,355.5 180.5,356.8 180.7,356.9 181.4,357.2 183.1,357.8 188.1,357.6 189.0,355.7 188.1,354.9 189.7,354.4 197.1,356.0 196.5,357.4 198.3,360.8 200.5,360.9 201.1,362.1 198.6,363.6 198.9,365.7 197.0,366.7 197.7,369.3 202.0,372.4 200.4,373.2 200.4,374.7 196.9,375.1 196.7,375.1 196.7,375.6 196.4,376.0 196.4,375.9 192.3,376.9 191.5,378.3 189.0,379.0 187.3,376.4 184.2,376.3 183.4,376.5 183.8,377.5 181.0,377.7 181.0,377.8 180.9,377.8 181.8,381.3 168.1,351.3 165.4,341.7 161.3,311.1Z"], ["Kottayam", "M195.9,304.6 195.8,304.9 197.6,306.0 201.0,306.1 201.5,306.3 207.1,309.6 208.3,308.3 210.7,309.3 213.6,311.1 218.8,317.1 219.4,316.5 221.5,318.3 222.9,322.3 225.4,324.7 224.5,325.7 226.2,327.9 225.6,328.6 223.0,326.6 222.0,327.0 222.3,331.4 220.9,332.0 221.3,336.1 222.8,336.2 223.1,337.9 227.7,341.1 228.8,339.1 230.4,340.2 230.9,343.1 230.0,343.4 229.0,343.6 227.1,345.2 226.7,345.5 226.7,345.6 227.0,347.0 228.0,346.5 231.1,347.6 225.2,348.5 225.1,348.5 218.2,344.3 217.7,345.5 216.1,344.8 215.1,345.5 212.8,344.2 209.4,346.4 207.7,344.8 207.5,342.6 203.8,344.7 203.0,342.4 200.6,341.6 197.2,342.1 196.5,343.8 195.7,342.9 195.6,343.9 192.2,345.2 192.4,348.8 190.9,347.8 189.0,348.9 188.4,347.6 184.7,349.3 184.6,349.9 183.8,349.7 183.8,349.7 183.8,349.5 184.3,346.4 182.7,345.6 182.7,345.6 184.1,340.3 181.2,339.2 181.1,336.2 179.7,335.8 179.8,333.8 175.9,335.0 174.6,333.7 172.5,335.2 173.5,321.4 170.9,320.3 171.4,314.9 169.8,310.7 171.4,308.0 170.6,306.3 170.7,306.2 172.1,305.6 174.6,307.8 178.9,305.2 180.6,305.8 183.8,305.0 185.1,307.7 187.0,307.9 187.7,310.0 187.7,310.0 187.9,310.0 188.6,309.9 189.2,308.0 191.1,307.8 191.1,305.7 194.7,306.3 194.2,304.8 195.2,304.5 195.6,304.4 195.9,304.6Z"], ["Pathanamthitta", "M230.0,343.4 229.5,343.6 234.4,345.8 233.6,349.1 233.6,349.1 233.7,349.1 239.2,348.3 238.7,345.3 241.1,343.9 242.7,343.2 246.0,344.1 248.0,342.9 249.3,343.8 250.6,342.8 250.8,344.6 253.3,345.1 253.3,345.2 254.6,347.4 256.0,350.1 257.0,351.8 254.9,360.4 256.1,361.7 257.3,361.0 260.6,362.7 260.6,360.1 261.2,362.6 259.9,366.5 260.6,368.3 257.6,371.0 258.8,371.4 259.2,374.7 257.1,377.6 253.6,380.0 252.9,382.8 252.8,382.9 243.3,380.6 238.3,378.3 238.0,377.3 234.5,377.0 225.8,372.6 225.4,376.1 228.7,377.0 227.5,378.3 222.5,376.9 221.2,377.8 220.3,376.9 217.0,380.8 211.2,378.6 209.4,380.5 210.0,382.5 210.0,382.5 209.7,382.6 208.8,382.7 208.7,382.7 208.3,381.2 207.5,382.0 202.1,381.0 200.4,382.2 200.3,378.5 199.4,378.4 198.2,378.6 196.6,377.8 196.4,377.7 196.3,377.7 196.4,377.4 196.4,376.0 196.7,375.6 196.7,375.1 196.9,375.1 200.4,374.7 200.4,373.2 202.0,372.4 197.7,369.3 197.0,366.7 198.9,365.7 198.6,363.6 201.1,362.1 200.5,360.9 198.3,360.8 196.5,357.4 197.1,356.0 189.7,354.4 188.1,354.9 189.0,355.7 188.1,357.6 183.1,357.8 181.4,357.2 180.7,356.9 180.5,356.8 181.5,355.5 184.8,354.7 185.4,353.5 185.4,353.4 184.1,352.4 184.1,352.3 184.1,352.3 184.1,352.3 184.6,349.9 184.7,349.3 188.4,347.6 189.0,348.9 190.9,347.8 192.4,348.8 192.2,345.2 195.6,343.9 195.7,342.9 196.5,343.8 197.2,342.1 200.6,341.6 203.0,342.4 203.8,344.7 207.5,342.6 207.7,344.8 209.4,346.4 212.8,344.2 215.1,345.5 216.1,344.8 217.7,345.5 218.2,344.3 225.1,348.5 225.2,348.5 231.1,347.6 228.0,346.5 227.0,347.0 226.7,345.6 226.7,345.5 227.1,345.2 229.0,343.6 230.0,343.4Z"], ["Kollam", "M181.0,377.8 181.0,377.7 183.8,377.5 183.4,376.5 184.2,376.3 187.3,376.4 189.0,379.0 191.5,378.3 192.3,376.9 196.4,375.9 196.4,376.0 196.4,377.4 196.3,377.7 196.4,377.7 196.6,377.8 198.2,378.6 199.4,378.4 200.3,378.5 200.4,382.2 202.1,381.0 207.5,382.0 208.3,381.2 208.7,382.7 208.8,382.7 209.7,382.6 210.0,382.5 210.0,382.5 209.4,380.5 211.2,378.6 217.0,380.8 220.3,376.9 221.2,377.8 222.5,376.9 227.5,378.3 228.7,377.0 225.4,376.1 225.8,372.6 234.5,377.0 238.0,377.3 238.3,378.3 243.3,380.6 252.8,382.9 252.2,385.3 249.2,385.5 247.2,387.8 252.1,394.5 251.7,397.4 254.6,397.3 254.6,399.6 258.1,402.4 258.8,405.8 255.6,409.3 255.4,411.6 253.7,412.1 254.1,413.2 253.8,413.1 252.4,412.9 251.6,412.8 243.3,407.0 237.6,405.4 235.8,405.8 234.7,408.4 233.4,408.8 235.1,412.5 233.0,412.8 230.8,411.1 229.9,412.5 226.2,414.0 224.2,412.5 224.8,411.6 222.7,409.1 221.2,409.6 218.2,408.7 214.5,404.1 213.0,405.2 211.1,403.8 210.4,405.7 212.3,407.2 211.1,408.1 212.1,408.7 210.0,408.9 208.9,410.9 205.1,409.7 203.8,410.9 202.2,410.9 201.2,412.3 201.1,412.4 201.1,412.4 194.1,404.0 191.2,402.0 189.7,402.0 187.9,399.7 186.7,396.6 187.5,396.4 186.7,396.4 181.0,377.8Z"], ["Thiruvananthapuram", "M201.1,412.4 201.2,412.3 202.2,410.9 203.8,410.9 205.1,409.7 208.9,410.9 210.0,408.9 212.1,408.7 211.1,408.1 212.3,407.2 210.4,405.7 211.1,403.8 213.0,405.2 214.5,404.1 218.2,408.7 221.2,409.6 222.7,409.1 224.8,411.6 224.2,412.5 226.2,414.0 229.9,412.5 230.8,411.1 233.0,412.8 235.1,412.5 233.4,408.8 234.7,408.4 235.8,405.8 237.6,405.4 243.3,407.0 251.6,412.8 252.4,412.9 252.3,413.1 252.3,413.1 251.6,415.8 249.7,415.1 249.5,415.8 253.1,421.6 252.5,423.1 255.9,427.3 257.2,427.9 257.0,429.6 259.1,432.1 259.3,432.1 259.4,432.2 260.7,435.3 258.6,439.3 258.6,439.4 256.3,440.4 253.8,438.8 252.6,439.9 255.1,445.3 253.1,445.6 249.3,451.6 247.6,451.6 248.6,452.6 247.7,454.5 249.8,454.1 249.1,455.7 250.4,457.7 250.4,457.7 249.8,458.1 249.3,456.8 245.4,457.5 242.3,460.8 231.3,452.4 228.7,447.8 202.9,416.1 201.1,412.4Z"], ["Kannur", "M51.0,81.0 52.1,79.8 53.2,80.4 53.3,80.4 53.6,78.6 53.3,77.1 54.1,76.0 51.8,71.1 54.8,70.9 57.7,67.9 59.6,68.1 63.3,66.7 63.1,64.0 64.2,63.1 68.8,63.3 73.5,61.0 75.7,61.0 75.6,61.0 82.6,61.0 88.1,68.4 87.4,69.9 89.3,70.8 91.8,74.3 93.3,75.3 96.0,74.4 97.6,75.2 98.9,79.1 100.1,80.1 104.3,79.2 104.1,80.8 105.7,81.4 105.4,82.9 109.3,81.4 114.1,82.0 113.3,84.4 113.3,84.5 113.3,84.5 114.0,86.3 116.1,88.7 116.8,91.5 118.5,91.8 120.8,94.8 127.4,95.9 127.7,95.9 127.1,96.4 126.4,97.6 126.6,98.5 127.3,101.0 124.9,102.6 126.8,104.2 126.4,105.8 114.7,104.4 112.9,105.9 113.6,108.2 113.6,108.2 113.5,108.2 111.1,109.8 113.3,111.0 110.5,109.7 108.5,110.2 109.2,111.6 106.8,112.0 105.6,110.4 103.1,110.1 100.6,114.2 92.8,118.8 94.1,121.4 91.0,122.5 89.4,119.7 87.8,119.4 87.4,119.3 86.6,119.2 81.8,113.3 79.6,112.8 80.3,112.0 79.0,111.7 78.0,109.4 72.9,104.3 69.9,104.0 66.3,99.5 64.7,94.9 63.5,94.6 59.6,89.1 57.2,87.6 54.6,89.4 51.0,81.0Z"]];
+const initial=[[100,80,105,25,8000,.75],[150,95,55,45,8400,.87],[75,81,95,11,6000,.6],[42,60,80,17,4800,.4],[20,34,54,8,3000,.5],[90,75,118,8,7400,.7],[160,95,63,46,8000,.9],[120,90,110,6,9500,.85],[127,93,118,3,8800,.77],[65,70,100,20,7300,.6],[105,90,80,37,7500,.65],[44,56,55,25,5300,.53],[50,60,75,22,9000,.45],[84,75,93,36,9000,.78]];
+const colors={Low:'#32967e',Moderate:'#efaf39',High:'#d45242',Unavailable:'#96a4ad'};
+const geo=document.querySelector('#geo'), menu=document.querySelector('#district');
+let samples=initial.slice(),selected=0,mode=0;
+const shapes=geography.map(([name,d],i)=>{
+ const path=document.createElementNS(geo.namespaceURI,'path');
+ path.setAttribute('d',d);path.setAttribute('fill-rule','evenodd');
+ path.append(document.createElementNS(geo.namespaceURI,'title'));
+ path.onclick=()=>choose(i);
+ geo.append(path);menu.add(new Option(name,i));return path;
+});
+function choose(i){selected=i;menu.value=i;if(live)paint();else preset(samples[i])}
+menu.onchange=()=>choose(+menu.value);
+function restore(){samples=initial.slice();choose(selected)}
+function layer(i){mode=i;paint()}
+function syncMap(){samples[selected]=Object.keys(fields).map(k=>read()[k]);paint()}
+function paint(){
+ liveRows();
+ el('conditions').innerHTML=live?weatherText(selected):'';
+ const counts={Low:0,Moderate:0,High:0,Unavailable:0};
+ document.querySelector('#water').setAttribute('aria-pressed',mode===0);
+ document.querySelector('#earth').setAttribute('aria-pressed',mode===1);
+ samples.forEach((values,i)=>{
+ const result=live?(available(i)?.forecast<=200?calculate(inputs(i)):[0,1].map(()=>['',0,0,'Unavailable'])):calculate(Object.fromEntries(Object.keys(fields).map((k,j)=>[k,values[j]])));
+ const level=result[mode][3], shape=shapes[i], name=geography[i][0];
+ counts[level]++;
+ shape.setAttribute('fill',colors[level]);shape.classList.toggle('active',selected===i);
+ const labels=result.map(([h,p,r,l],j)=>(j?'Landslide':'Flood')+' · '+l+(l==='Unavailable'?'':' '+r.toFixed(2)));
+ shape.firstChild.textContent=name+' — '+labels.join(' / ');
+ menu.options[i].text=name+' — '+level;
+ if(i===selected){
+ document.querySelector('#editing').textContent=name+' scenario';
+ document.querySelector('#scores').innerHTML=level==='Unavailable'?'No current scores':result.map(([h,p,r,l],j)=>'<p><b><i style="background:'+colors[l]+'"></i>'+l+' · '+r.toFixed(2)+'</b>'+(j?'Landslide':'Flood')+'</p>').join('');
+ }
+ });
+ geo.append(shapes[selected]);
+ document.querySelector('#levels').innerHTML=Object.keys(colors).map(l=>'<span><i style="background:'+colors[l]+'"></i>'+l+' ('+counts[l]+')</span>').join('');
+}
+const points=[['Kasaragod',12.5,74.99],['Kalpetta',11.61,76.08],['Kozhikode',11.26,75.78],['Malappuram',11.05,76.07],['Palakkad',10.77,76.65],['Thrissur',10.52,76.21],['Painavu',9.85,76.97],['Kakkanad',10.02,76.34],['Alappuzha',9.5,76.34],['Kottayam',9.59,76.52],['Pathanamthitta',9.26,76.79],['Kollam',8.89,76.61],['Thiruvananthapuram',8.52,76.94],['Kannur',11.87,75.37]];
+const endpoint='https://api.open-meteo.com/v1/forecast?latitude='+points.map(p=>p[1]).join(',')+'&longitude='+points.map(p=>p[2]).join(',')+'&current=temperature_2m,relative_humidity_2m,rain&hourly=rain&forecast_hours=25&timeformat=unixtime';
+const el=id=>document.querySelector('#'+id);
+let live=true, weather=points.map(()=>null), busy=false,checked=0, failed=false;
+const stamp=t=>new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' IST';
+function parseWeather(d,i){
+ const c=d?.current,h=d?.hourly;
+ if(!c||!h||![c.time,c.rain,c.temperature_2m,c.relative_humidity_2m,d.latitude,d.longitude].every(Number.isFinite)||Math.abs(d.latitude-points[i][1])>.35||Math.abs(d.longitude-points[i][2])>.35||c.interval!==900||c.rain<0||d.hourly_units?.rain!=='mm')return null;
+ const start=Math.floor(c.time/3600)*3600;
+ let total=0;
+ for(let j=1;j<=24;j++){
+ const k=h.time?.indexOf(start+3600*j),mm=h.rain?.[k];
+ if(!Number.isFinite(mm)||mm<0)return null;
+ total+=mm;
+ }
+ return {t:c.time*1000,temp:c.temperature_2m,humidity:c.relative_humidity_2m,rain:c.rain,forecast:+total.toFixed(2),start:start*1000};
+}
+function available(i){
+ const w=weather[i];
+ return w&&Date.now()-w.t<5400000&&Date.now()-w.t>=-900000?w:null;
+}
+function statusLine(){
+ const n=points.filter((_,i)=>available(i)).length;
+ el('status').textContent=(busy?'Refreshing…':failed?'Refresh failed · previous readings only':checked?'Checked '+stamp(checked):'Waiting for weather')+' · '+n+'/14 current';
+ el('refresh').disabled=busy;
+}
+async function refresh(){
+ if(busy)return;
+ busy=true;statusLine();
+ try{
+ const res=await fetch(endpoint,{signal:AbortSignal.timeout(18000),cache:'no-store',credentials:'omit'});
+ if(!res.ok)throw Error(res.status);
+ const data=await res.json();
+ if(!Array.isArray(data)||data.length!==14)throw Error('Incomplete response');
+ weather=data.map(parseWeather);checked=Date.now();failed=false;
+ }catch(e){failed=true}
+ finally{busy=false;statusLine();paint()}
+}
+function view(useLive){
+ live=useLive;
+ el('sandbox').hidden=live;el('reset').hidden=live;
+ el('auto').setAttribute('aria-pressed',live);
+ el('manual').setAttribute('aria-pressed',!live);
+ el('guide').textContent=live?'Forecast rain drives the map. River level, soil saturation, slope, exposure and vulnerability are simulated.':'Manual scenarios use fictional inputs. Weather refreshes do not change them.';
+ choose(selected);
+}
+function weatherText(i){
+ const w=available(i);
+ return !w?'Weather unavailable or expired':points[i][0]+' · '+stamp(w.t)+'<br>'+w.temp+' °C · '+w.humidity+'% humidity · '+w.rain+' mm rain / 15 min<br><strong style="font-size:21px">'+w.forecast+' mm</strong> forecast over 24 h'+(w.forecast>200?' · outside model range':'');
+}
+function liveRows(){
+ el('rows').innerHTML=points.map(([town],i)=>{
+ const w=available(i),risks=w&&w.forecast<=200?calculate(inputs(i)).map(r=>r[3]+' '+r[2]):['—','—'];
+ return '<tr><td><button onclick="view(true);choose('+i+');el(\'atlas\').scrollIntoView()">'+geography[i][0]+'</button></td><td>'+town+'</td>'+[w?.temp,w?.humidity,w?.rain,w?.forecast,...risks].map(v=>'<td>'+(v??'—')+'</td>').join('')+'</tr>'
+ }).join('');
+}
+function inputs(i){
+ const v=[available(i)?.forecast,...initial[i].slice(1)];
+ return Object.fromEntries(Object.keys(fields).map((k,j)=>[k,v[j]]));
+}
+view(true);refresh();
+setInterval(refresh,900000);
+setInterval(()=>{statusLine();if(live)paint()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();if(Date.now()-checked>=900000)refresh()}});
+
+
+</script></html>
