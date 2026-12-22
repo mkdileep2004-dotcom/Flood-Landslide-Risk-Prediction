@@ -11,3 +11,10 @@ for name,days in data['history'].items():
         assert (0<=score<=100 if days[j] else score is None)
     assert client.post('/predict',json=payload|{'precipitation_mm':-1}).status_code==400
 print('31 district API checks passed')
+
+# Ensure the state observations reach the deployed model under the correct hazard.
+import csv
+with open('observations.csv') as source:
+    for row in csv.DictReader(source):
+        j=['flood','landslide'].index(row['hazard'])
+        assert row['observed_date'] in data['history'][row['district']][j]

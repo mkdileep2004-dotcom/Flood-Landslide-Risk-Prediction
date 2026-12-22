@@ -33,6 +33,13 @@ long_reports=[]
 def add(k,d,h,ref):
     if k in locations and 2007<=d.year<=2023:
         records[k,d.isoformat(),h].add(ref)
+# Government observations are evidence of presence, with unknown onset.
+with open('observations.csv') as observations:
+    for obs in csv.DictReader(observations):
+        code=obs['lgd']
+        assert locations[code][0]==obs['district']
+        assert obs['hazard'] in ('flood','landslide')
+        add(code,datetime.date.fromisoformat(obs['observed_date']),obs['hazard'],obs['reference'])
 for row in csv.DictReader(ifi.open(encoding='utf-8-sig')):
     if not row['Start Date'] or '29' not in row['State_Codes'].split(','):continue
     codes=[k.strip() for k in row['District_LGD_Codes'].split(',')]

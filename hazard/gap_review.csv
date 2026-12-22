@@ -11,16 +11,16 @@ Chitradurga,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match i
 Davanagere,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Gadag,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Kalaburagi,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
-Kodagu,landslide,context only,ISRO Landslide Atlas Fig. 40,ISRO documents landslides in the third week of August 2018. The figure gives no exact date.
-Kolar,flood,context only,UEI-IMD-FL-2020-0037|UEI-IMD-FL-2020-0038|UEI-IMD-FL-2020-0042,"IMD lists Kolar in four monthly rain and flood reports in 2020 (April, May, September and October). Local onset is unknown."
+Kodagu,landslide,trained observation,KA-2021-JUL-P160,2021-07-24 Printed p. 160. Lower photo group caption explicitly dates landslides in Kodagu. The upper group is a different district.
+Kolar,flood,trained observation,KA-2021-NE-P100,2021-11-21 Printed p. 100. Kolara and Mulabagalu taluks. During Floods panel marks inundation at 06:00 IST. The earlier image is explicitly before flooding.
 Kolar,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Koppal,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Mandya,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Mysuru,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Raichur,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Tumakuru,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
-Udupi,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
-Vijayanagara,flood,context only,UEI-IMD-FL-2008-0058,The August 2008 IMD flood report for undivided Ballari names Hadagali and Hospet. It spans 28 days without a local onset date.
+Udupi,landslide,context only,https://ksdma.karnataka.gov.in/storage/pdf-files/FLOOD%20MEMORANDUM%20August%202022_compressed-1-244.pdf#page=143,Three landslides or mudslips listed in the 2022 state memorandum without individual dates.
+Vijayanagara,flood,trained observation,KA-2020-AUG-P67,2020-08-16 Printed p. 67. Sentinel-1A red inundation patches on the Hadagali side of the Tungabhadra in then Ballari. PDF p. 97 lists Hadagali and Harapanahalli under riverine flooding. Spatial attribution to present-day Vijayanagara is a manual map interpretation.
 Vijayanagara,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Vijayapura,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Yadgir,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.

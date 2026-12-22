@@ -1,12 +1,12 @@
 {
   "flood": {
     "train_reports": 39,
-    "test_reports": 68,
-    "report_background_auc": 0.7282149933028199
+    "test_reports": 70,
+    "report_background_auc": 0.724553653719548
   },
   "landslide": {
     "train_reports": 23,
-    "test_reports": 15,
-    "report_background_auc": 0.7607072879330962
+    "test_reports": 16,
+    "report_background_auc": 0.7527595766129052
   }
 }
