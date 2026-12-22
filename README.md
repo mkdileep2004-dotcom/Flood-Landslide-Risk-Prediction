@@ -9,15 +9,21 @@ Explore Karnataka rainfall and recorded hazard history. The [dashboard](docs/ind
 | Data | Coverage | Dataset |
 |---|---|---|
 | ERA5 reanalysis | 192,479 daily district-point rows, 31 districts | [Daily panel](hazard/hazards.csv) |
-| Flood | 109 district report dates in 30 districts | [Reports with source IDs](hazard/reports.csv) |
-| Landslide | 39 district report dates in 11 districts | [District coverage](hazard/coverage.csv) |
+| Flood | 110 district report dates in 30 districts | [Reports with source IDs](hazard/reports.csv) |
+| Landslide | 47 district report dates in 11 districts | [District coverage](hazard/coverage.csv) |
 | Longer inventory reports | 171 district assignments excluded from daily training | [Long reports](hazard/long_reports.csv) |
 
 Each report day is one district, date and hazard. A storm can affect multiple districts. A blank reference or zero count means no match under our filters. It does not demonstrate absence. In particular, Bengaluru South (Ramanagara) has no usable short flood report. No historical label is generated from rainfall.
 
 ## Government records review
 
-The latest review adds three dated observations from Karnataka Revenue Department memoranda. These are dates of documented presence. The onset may be earlier, so the observed rainfall may follow the triggering rainfall. The [observation register](hazard/observations.csv) records each interpretation.
+The Geological Survey of India documents Kodagu slides on [17, 18, 20, 21 and 22 July 2013](https://www.ksndmc.org/Content/Documents/General/GSIPDLS_SRO_14415_MADIKERI_KODAGU_2013.pdf#page=8) and [16, 17 and 18 August 2018](https://www.ksndmc.org/Content/Documents/General/GSIPDLS_A%20Note%20on%20the%20Preliminary%20Post%20Disaster%20Investigation%20of%20Landslides%20Occurred%20around%20Madikeri_Kodagu_2018.pdf#page=64). Field 38 gives individual initiation dates on 17 inventory sheets. We excluded entries with only a date range. The same report records [local accounts of flash flooding on 17 August 2018](https://www.ksndmc.org/Content/Documents/General/GSIPDLS_A%20Note%20on%20the%20Preliminary%20Post%20Disaster%20Investigation%20of%20Landslides%20Occurred%20around%20Madikeri_Kodagu_2018.pdf#page=40). Each hazard counts once per district day, even when several slopes failed. See [source pages and dates](hazard/observations.csv).
+
+I also screened district plans from the [state archive](https://ksdma.karnataka.gov.in/37/district-disaster-management-plan/en), including Ramanagara, Kolar, Ballari and Udupi. I could not verify additional district-specific dates there.
+
+The [Karkala inventory](https://www.ksndmc.org/Content/Documents/General/GSIPDLS_SRO_14354_WESTERN%20GHATS%20OF%20NH_SH_2013.pdf#page=69) identifies three Udupi slides (KA-631 through KA-633) without precise occurrence dates. Survey dates and inventory numbers cannot establish onset.
+
+The previous review added three dated observations from Karnataka Revenue Department memoranda. These are dates of documented presence. The onset may be earlier, so the observed rainfall may follow the triggering rainfall. The [observation register](hazard/observations.csv) records each interpretation.
 
 - [Kolar flood on 2021-11-21](https://ksdma.karnataka.gov.in/storage/pdf-files/Memorandum%202021%20Karnataka.pdf#page=108) — Printed p. 100. Kolara and Mulabagalu taluks. During Floods panel marks inundation at 06:00 IST. The earlier image is explicitly before flooding.
 - [Vijayanagara flood on 2020-08-16](https://ksdma.karnataka.gov.in/storage/pdf-files/MEMORANDUM_Final_31-08-2020_compressed.pdf#page=81) — Printed p. 67. Sentinel-1A red inundation patches on the Hadagali side of the Tungabhadra in then Ballari. PDF p. 97 lists Hadagali and Harapanahalli under riverine flooding. Spatial attribution to present-day Vijayanagara is a manual map interpretation.
@@ -29,7 +35,7 @@ The [review log](hazard/gap_review.csv) covers all 25 previous gaps. The first r
 
 IMD records from the India Flood Inventory list Kolar and Ramanagara in monthly multi-district summaries. UEI-IMD-FL-2008-0058 names Hadagali and Hospet in former Ballari. These are regional or period references only. The five-day 2007 report UEI-IMD-FL-2007-0070 describes inundation across a broad area without establishing local dates for the missing districts.
 
-Four additional single-district IMD reports explicitly described inundation or submergence in the damage field. See [preparation code](hazard/prepare.py) for their IDs. Both held-out AUCs fell slightly from 0.728 and 0.761 after expanding the samples.
+Four additional single-district IMD reports explicitly described inundation or submergence in the damage field. See [preparation code](hazard/prepare.py) for their IDs. The test set changed, so score differences alone cannot establish improved forecasting.
 
 ## What the models measure
 
@@ -37,8 +43,8 @@ The dashboard compares current rainfall patterns with statewide patterns on repo
 
 | Hazard | 2007–15 report days | 2016–23 report days | Held-out report vs background ROC AUC |
 |---|---:|---:|---:|
-| Flood | 39 | 70 | 0.725 |
-| Landslide | 23 | 16 | 0.753 |
+| Flood | 39 | 71 | 0.725 |
+| Landslide | 28 | 19 | 0.769 |
 
 This tests retrospective ranking with reanalysis, not future forecast accuracy. The landslide test is especially small. Multiple districts can share one event and reporting varies by year. Both final models are refitted on the entire panel. No district-specific calibration, exposure, damage or vulnerability estimate is available.
 

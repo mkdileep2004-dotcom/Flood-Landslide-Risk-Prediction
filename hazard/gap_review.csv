@@ -11,7 +11,7 @@ Chitradurga,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match i
 Davanagere,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Gadag,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Kalaburagi,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
-Kodagu,landslide,trained observation,KA-2021-JUL-P160,2021-07-24 Printed p. 160. Lower photo group caption explicitly dates landslides in Kodagu. The upper group is a different district.
+Kodagu,landslide,trained occurrence and observation,GSI-14415 and GSI-KOD plus KA-2021-JUL-P160,Eight occurrence dates in observations.csv plus the July 2021 photo observation.
 Kolar,flood,trained observation,KA-2021-NE-P100,2021-11-21 Printed p. 100. Kolara and Mulabagalu taluks. During Floods panel marks inundation at 06:00 IST. The earlier image is explicitly before flooding.
 Kolar,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Koppal,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
@@ -19,7 +19,7 @@ Mandya,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in rev
 Mysuru,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Raichur,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Tumakuru,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
-Udupi,landslide,context only,https://ksdma.karnataka.gov.in/storage/pdf-files/FLOOD%20MEMORANDUM%20August%202022_compressed-1-244.pdf#page=143,Three landslides or mudslips listed in the 2022 state memorandum without individual dates.
+Udupi,landslide,context only,https://ksdma.karnataka.gov.in/storage/pdf-files/FLOOD%20MEMORANDUM%20August%202022_compressed-1-244.pdf#page=143 | https://www.ksndmc.org/Content/Documents/General/GSIPDLS_SRO_14354_WESTERN%20GHATS%20OF%20NH_SH_2013.pdf#page=69,Three landslides or mudslips listed in the 2022 state memorandum without individual dates. GSI KA-631 to KA-633 identify Karkala sites without exact occurrence dates. Survey dates excluded.
 Vijayanagara,flood,trained observation,KA-2020-AUG-P67,2020-08-16 Printed p. 67. Sentinel-1A red inundation patches on the Hadagali side of the Tungabhadra in then Ballari. PDF p. 97 lists Hadagali and Harapanahalli under riverine flooding. Spatial attribution to present-day Vijayanagara is a manual map interpretation.
 Vijayanagara,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
 Vijayapura,landslide,unresolved,IMD via IFI v3 and NASA GLC,No eligible match in reviewed records. Occurrence unknown.
