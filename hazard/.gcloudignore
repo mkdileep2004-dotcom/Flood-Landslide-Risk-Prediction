@@ -2,3 +2,6 @@
 __pycache__
 .git
 hazards.csv
+
+.cache/
+panel.tmp

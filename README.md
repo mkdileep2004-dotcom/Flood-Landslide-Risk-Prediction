@@ -1,31 +1,40 @@
 # Flood and Landslide
 
-Explore how rainfall, terrain and population exposure affect flood and landslide risk estimates. The interactive map currently covers all 31 districts in Karnataka, India.
+Explore Karnataka rainfall and recorded hazard history. The [dashboard](docs/index.html) works in a browser. Run `python -m http.server 8000 --directory docs` from this folder and visit http://localhost:8000.
 
-## Open the dashboard
+**This research demo cannot predict the probability of tomorrow’s disaster.** Reports are incomplete and there are no verified event-free days. Use official warnings for safety decisions.
 
-Run the following command from the repository root and open [localhost:8000](http://localhost:8000).
+## Historical data, 2007–2023
 
-```bash
-python -m http.server 8000 --directory docs
-```
+| Data | Coverage | Dataset |
+|---|---|---|
+| ERA5 reanalysis | 192,479 daily district-point rows, 31 districts | [Daily panel](hazard/hazards.csv) |
+| Flood | 103 district start dates in 28 districts | [Reports with source IDs](hazard/reports.csv) |
+| Landslide | 35 district start dates in 9 districts | [District coverage](hazard/coverage.csv) |
+| Longer inventory reports | 171 district assignments excluded from daily training | [Long reports](hazard/long_reports.csv) |
 
-- **Weather** retrieves modelled conditions from Open-Meteo at one point per district every 15 minutes while the page is open. The two models use the 24-hour rainfall forecast. The dashboard also displays temperature, humidity and recent rainfall.
-- **Simulation** lets you change rainfall, soil saturation, river level, slope, exposed population and vulnerability. Switch between the flood and landslide layers to compare results.
+Each report day is one district, date and hazard. A storm can affect multiple districts. A blank reference or zero count means no match under our filters. It does not demonstrate absence. In particular, Bengaluru South, Kolar and Vijayanagara have no usable short flood report. No historical label is generated from rainfall.
 
-**Educational use only.** Both models learned from 21,900 synthetic records split into training and test years. Only forecast rainfall updates automatically in Weather mode. The remaining risk inputs are simulated. Never rely on these estimates for emergency decisions.
+## What the models measure
 
-## Project files
+The dashboard compares current rainfall patterns with statewide patterns on report days. It withholds the rank for districts without matching records. It refreshes Open-Meteo weather every 15 minutes while open. Report history is a fixed snapshot.
 
-| Path | Contents |
-| --- | --- |
-| [docs/index.html](docs/index.html) | Interactive weather and risk map |
-| [hazard](hazard/README.md) | Python training pipeline, dataset, Flask API and offline demo |
-| [Code walkthrough](Code-walkthrough.md) | Line-by-line explanations |
-| [Cloud deployment guide](Google-Cloud-Lab.md) | Google Cloud setup for the Flask demo |
+| Hazard | 2007–15 report days | 2016–23 report days | Held-out report vs background ROC AUC |
+|---|---:|---:|---:|
+| Flood | 38 | 65 | 0.737 |
+| Landslide | 23 | 12 | 0.778 |
 
-Retraining updates the Python model file. The interactive map uses a separate embedded copy of the weights.
+This tests retrospective ranking with reanalysis, not future forecast accuracy. The landslide test is especially small. Multiple districts can share one event and reporting varies by year. Both final models are refitted on the entire panel. No district-specific calibration, exposure, damage or vulnerability estimate is available.
 
-## Data sources
+## Reproduce
 
-[Open-Meteo](https://open-meteo.com/) supplies weather data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dashboard sums hourly rainfall for the 24-hour forecast. District boundaries are adapted from [LGD district boundaries](https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/districts). Bengaluru South is shown with its former name, Ramanagara.
+- [Python setup and training](hazard/README.md)
+- [Source selection, model and validation walkthrough](Code-walkthrough.md)
+- [Cloud Run deployment](Google-Cloud-Lab.md)
+
+## Sources
+
+- Saharia et al., [India Flood Inventory v3](https://github.com/hydrosenselab/India-Flood-Inventory/tree/db1d8f8321e8dfaebc87369f77474a6e8d66f5fa/v3.0), [paper](https://doi.org/10.1007/s11069-021-04698-6). UEI references identify inventory entries.
+- NASA Global Landslide Catalog, [CSV mirror](https://github.com/abhaychaudhary18/Global-Landslide-Data-Analysis-using-Python/blob/ef5b50db30f0281df2cf70bd2270e21b9d5759ab/Global_Landslide_Catalog_Export.csv). GLC references identify event IDs. This export covers only part of the analysis period.
+- [LGD district polygons](https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/districts) used for point matching and simplified for display.
+- [Open-Meteo historical weather](https://open-meteo.com/en/docs/historical-weather-api) and [forecast](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Contains modified Copernicus Climate Change Service information from ECMWF ERA5. Daily totals, location matching and derived ranks are project calculations.

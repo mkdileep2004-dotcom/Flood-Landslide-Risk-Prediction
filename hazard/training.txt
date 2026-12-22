@@ -1,2 +1,4 @@
 -r requirements.txt
 scikit-learn==1.8.0
+shapely>=2.0
+py7zr>=1.0

@@ -1,30 +1,61 @@
-import csv,json  # Read records and save portable model parameters.
-import numpy as np  # Work with numerical arrays.
-from sklearn.linear_model import LogisticRegression  # Fit a binary probability model.
-from sklearn.metrics import roc_auc_score,average_precision_score,brier_score_loss,confusion_matrix
-from sklearn.preprocessing import StandardScaler  # Put predictors on comparable scales.
+"""Fit a presence-background ranking for each catalogue using matched calendar months."""
+import csv,json
+from collections import defaultdict
+from pathlib import Path
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
 
-with open("hazards.csv") as f:
-    rows = list(csv.DictReader(f))  # Access values by column name.
-features = ["rain_mm","soil_pct","river_pct","slope_deg"]  # Exclude labels and impact factors.
-X = np.array([[float(row[k]) for k in features] for row in rows])
-train = np.array([row["date"] < "2023-01-01" for row in rows])  # Reserve the second year.
-scale = StandardScaler().fit(X[train])  # Learn means and spreads only from 2022.
-Z = scale.transform(X)  # Apply the same transformation to both years.
-models, report = {}, {}
-for name in ["flood","landslide"]:
-    y = np.array([int(row[name]) for row in rows])  # Choose one outcome.
-    fit = LogisticRegression().fit(Z[train],y[train])  # Estimate the coefficients.
-    p = fit.predict_proba(Z[~train])[:,1]  # Select the probability of an event.
-    actual = y[~train]  # Retrieve held-out observations.
-    w = fit.coef_[0]/scale.scale_  # Convert weights back to original units.
-    b = float(fit.intercept_[0]-w@scale.mean_)  # Account for centering.
-    assert np.allclose(p,1/(1+np.exp(-(X[~train]@w+b))))  # Verify exported predictions.
-    models[name] = dict(bias=b,weights=dict(zip(features,w.tolist())))
-    report[name] = dict(events=int(actual.sum()),n=len(actual),auc=float(roc_auc_score(actual,p)),
-        average_precision=float(average_precision_score(actual,p)),brier=float(brier_score_loss(actual,p)),
-        baseline_brier=float(brier_score_loss(actual,np.full(len(p),y[train].mean()))),
-        matrix=confusion_matrix(actual,p>=.5).tolist())  # Rows are actual classes, columns predicted.
-for path,data in [("model.json",models),("metrics.json",report)]:
-    with open(path,"w") as f:
-        json.dump(data,f,indent=2)  # Save readable files without executable objects.
+groups=defaultdict(list)
+history=defaultdict(lambda:[[],[]])
+previous=[]
+with open('hazards.csv') as f:
+    for row in csv.DictReader(f):
+        day,name=row['date'],row['district']
+        if day=='2007-01-01': previous=[]
+        rain=float(row['precipitation_mm'])
+        if len(previous)==3:
+            groups[name,day[:7]].append(([rain,sum(previous)],row))
+            for j,key in enumerate(['flood_refs','landslide_refs']):
+                if row[key]: history[name][j].append(day)
+        previous=(previous+[rain])[-3:]
+        history[name]
+assert len(history)==31
+data={'history':history,'models':{}}
+report={}
+for hazard in ['flood','landslide']:
+    X,y,weights,test=[],[],[],[]
+    for (name,month),group in groups.items():
+        events=[x for x,r in group if r[hazard+'_refs']]
+        if not events:continue
+        # Include all days in the background, even the report dates.
+        for label,values in [(1,events),(0,[x for x,r in group])]:
+            for x in values:
+                X.append(x)
+                y.append(label)
+                weights.append(len(events)/len(values))
+                test.append(month>='2016-01')
+    X=np.log1p(X)
+    y,w,hold=map(np.array,(y,weights,test))
+    def fit(mask):
+        return LogisticRegression(C=0.5).fit(X[mask],y[mask],sample_weight=w[mask])
+    trial=fit(~hold)
+    report[hazard]=dict(train_reports=int(y[~hold].sum()),test_reports=int(y[hold].sum()),
+        report_background_auc=float(roc_auc_score(y[hold],trial.decision_function(X[hold]),sample_weight=w[hold])))
+    final=fit(np.ones(len(y),bool))
+    # Bias cancels when comparing scores with the same model.
+    coef=final.coef_[0]
+    data['models'][hazard]=dict(weights=coef.tolist(),reference=sorted((X[y==1]@coef).round(8).tolist()))
+for filename,obj in [('model.json',data),('metrics.json',report)]:
+    Path(filename).write_text(json.dumps(obj,indent=2)+'\n')
+print(report)
+with open('coverage.csv','w',newline='') as f:
+    writer=csv.writer(f,lineterminator='\n')
+    writer.writerow(['district','flood_report_days','landslide_report_days'])
+    for name,pair in history.items():
+        writer.writerow([name,*map(len,pair)])
+with open('hazards.csv') as source, open('reports.csv','w',newline='') as out:
+    reader=csv.DictReader(source)
+    writer=csv.DictWriter(out,fieldnames=reader.fieldnames,lineterminator='\n')
+    writer.writeheader()
+    writer.writerows(r for r in reader if r['flood_refs'] or r['landslide_refs'])
