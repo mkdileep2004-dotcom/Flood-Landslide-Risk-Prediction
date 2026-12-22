@@ -1,6 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>Watershed · Flood and landslide risk</title>
+<title>Flood and Landslide</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff4f2;color:#133b38;font:16px/1.55 system-ui}
 header{background:#103d3a;color:white;padding:36px 0;border-bottom:5px solid #7cd4bd}
@@ -30,15 +30,15 @@ i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px
 #info a{color:#195866}#info h2{font-size:25px}
 @media(max-width:740px){#atlas{grid-template-columns:1fr}#geo{height:355px}#info{padding:16px}}
 [hidden]{display:none!important}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 6px;text-align:left;border-bottom:1px solid #dae8e5;white-space:nowrap}td button:last-child{background:none;color:#146456;padding:0;border:0;text-decoration:underline}#conditions{background:#edf6f5;padding:10px;border-radius:8px}#conditions:empty{display:none}#status{font-weight:600}#geo{align-self:center}summary{font-weight:650}</style>
-<header><section><small>WATERSHED / SCENARIO LAB</small><h1>Flood &amp; landslide risk</h1>
+<header><section><small>RISK ASSESSMENT</small><h1>Flood and Landslide</h1>
 Next 24 hours · Experimental scores · Synthetic training data · Never use for emergency decisions</section></header>
 <main><section id="atlas" style="width:100%">
-<svg id="geo" viewBox="0 0 330 470" aria-label="Kerala district risk simulation" xmlns="http://www.w3.org/2000/svg">
+<svg id="geo" viewBox="0 0 330 470" aria-label="District risk simulation" xmlns="http://www.w3.org/2000/svg">
 <text x="270" y="36" fill="#365867" text-anchor="middle">↑ N</text>
 <text x="53" y="310" fill="#598394" font-size="13" transform="rotate(52 53 310)">Arabian Sea</text>
 </svg>
 <header id="info" style="background:white;color:inherit;border:none">
-<h2>Kerala risk map</h2>
+<h2>District risk map</h2>
 <p><button id="auto" onclick="view(true)">Weather</button> <button id="manual" onclick="view(false)">Simulation</button></p>
 <p id="status" role="status"></p><button id="refresh" onclick="refresh()">Refresh weather</button>
 <p id="conditions"></p><p id="guide"></p>
@@ -60,7 +60,7 @@ Next 24 hours · Experimental scores · Synthetic training data · Never use for
 <div><form id=controls onsubmit="return false"></form><aside id=results aria-live=polite></aside></div></section>
 <details open><summary>How to read the results</summary><p>In Simulation mode, move a slider or type a number to update both predictions. Change population to see how exposure affects risk while the event probabilities stay the same.</p>
 Risk index = probability × population ÷ 10,000 × vulnerability × 100. Moderate begins at 15 and high at 40. These illustrative bands do not predict casualties. The two events can occur together.</details>
-<details><summary>Training and evaluation</summary>Two logistic regression models trained on 10,950 simulated site-days in 2022 and tested on 10,950 in 2023 at the same 30 fictional sites. Weather mode uses forecast rain only. Temperature, humidity and recent rainfall are shown for context. These scores have no validation for Kerala. All calculations run on this device.</details></main>
+<details><summary>Training and evaluation</summary>Two logistic regression models trained on 10,950 simulated site-days in 2022 and tested on 10,950 in 2023 at the same 30 fictional sites. Weather mode uses forecast rain only. Temperature, humidity and recent rainfall are shown for context. These scores have no field validation. All calculations run on this device.</details></main>
 <script>
 const fields={"rain_mm": ["Forecast rain \u00b7 next 24 h (mm)", 0, 200, 1, 100], "soil_pct": ["Soil saturation (%)", 0, 100, 1, 80], "river_pct": ["River stage (% bankfull)", 0, 130, 1, 105], "slope_deg": ["Slope (degrees)", 0, 50, 1, 25], "population": ["Exposed population", 0, 10000, 1, 8000], "vulnerability": ["Vulnerability (0\u20131)", 0, 1, 0.01, 0.75]}, models={"flood": {"bias": -7.9630411600125335, "weights": {"rain_mm": 0.031049398110427173, "soil_pct": 0.023097499108217213, "river_pct": 0.0625639303654397, "slope_deg": -0.03871897033282866}}, "landslide": {"bias": -8.724682972114016, "weights": {"rain_mm": 0.029221113386833693, "soil_pct": 0.04322905676343482, "river_pct": -0.0012900826069117968, "slope_deg": 0.10579017142058246}}};
 const form=document.querySelector('form'), output=document.querySelector('aside');

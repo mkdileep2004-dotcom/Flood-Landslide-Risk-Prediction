@@ -4,7 +4,7 @@ from app import fields, models
 import json
 html = """<!doctype html><html lang=en><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>Watershed · Flood and landslide risk</title>
+<title>Flood and Landslide</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff4f2;color:#133b38;font:16px/1.55 system-ui}
 header{background:#103d3a;color:white;padding:36px 0;border-bottom:5px solid #7cd4bd}
@@ -20,7 +20,7 @@ article{border-left:5px solid var(--color);color:var(--color)}h2{margin:0;font-s
 strong{font-size:36px}b{float:right}meter{width:100%;height:24px}details{margin:20px 0}summary{cursor:pointer}
 @media(max-width:740px){div{grid-template-columns:1fr}form{padding:13px;gap:10px}}
 </style>
-<header><section><small>WATERSHED / SCENARIO LAB</small><h1>Flood &amp; landslide risk</h1>
+<header><section><small>RISK ASSESSMENT</small><h1>Flood and Landslide</h1>
 Next 24 hours · Synthetic data only · Never use for emergency decisions</section></header>
 <main><nav><button onclick="preset([100,80,105,25,8000,.75])">Default example</button>
 <button onclick="preset([12,35,40,10,4000,.45])">Dry day</button>

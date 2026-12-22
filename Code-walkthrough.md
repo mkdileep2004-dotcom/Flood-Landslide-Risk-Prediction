@@ -781,7 +781,7 @@ Use the device width for mobile screens and start at normal zoom.
 **Line 3**
 
 ```
-<title>Watershed | Scenario lab</title>
+<title>Flood and Landslide</title>
 ```
 
 Set the browser tab title.
@@ -869,7 +869,7 @@ End the CSS rules.
 **Line 14**
 
 ```
-<small>WATERSHED &nbsp; / &nbsp; SCENARIO LAB</small>
+<small>RISK ASSESSMENT</small>
 ```
 
 Show a small brand line with nonbreaking spaces around the slash.
@@ -877,7 +877,7 @@ Show a small brand line with nonbreaking spaces around the slash.
 **Line 15**
 
 ```
-<h1>Flood &amp; landslide risk</h1>
+<h1>Flood and Landslide</h1>
 ```
 
 Display the main heading. The ampersand is encoded for HTML.

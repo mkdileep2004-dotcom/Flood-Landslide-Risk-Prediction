@@ -1,9 +1,31 @@
-# Kerala flood and landslide scenario lab
+# Flood and Landslide
 
-Open docs/index.html in a browser or serve docs with python -m http.server 8000 --directory docs. The dashboard can be hosted using GitHub Pages from /docs.
+Explore how rainfall, terrain and population exposure affect flood and landslide risk estimates. The interactive map currently covers 14 districts in Kerala, India.
 
-Weather mode requests one Open-Meteo model point per district on load and every 15 minutes while open. It shows temperature, humidity, 15-minute rain and 24 hourly rainfall totals summed from the current UTC hour. Only forecast rain changes the model inputs. Remaining factors are fictional. Unavailable, expired or out-of-range forecasts are gray. Simulation mode keeps manual scenarios separate. Data from https://open-meteo.com/ under CC BY 4.0. Check provider terms before commercial use. District shapes adapted from https://github.com/udit-001/india-maps-data.
+## Open the dashboard
 
-The hazard directory contains the separate Python training and Flask demo. See hazard/README.md for setup. Retraining does not replace the weights embedded in docs/index.html automatically. The Google Cloud guide covers the original Flask demo.
+Run the following command from the repository root and open [localhost:8000](http://localhost:8000).
 
-Educational only. Neither model is validated for Kerala. Never use these scores to decide whether an area is safe.
+```bash
+python -m http.server 8000 --directory docs
+```
+
+- **Weather** retrieves modelled conditions from Open-Meteo at one point per district every 15 minutes while the page is open. The two models use the 24-hour rainfall forecast. The dashboard also displays temperature, humidity and recent rainfall.
+- **Simulation** lets you change rainfall, soil saturation, river level, slope, exposed population and vulnerability. Switch between the flood and landslide layers to compare results.
+
+**Educational use only.** Both models learned from 21,900 synthetic records split into training and test years. Only forecast rainfall updates automatically in Weather mode. The remaining risk inputs are simulated. Never rely on these estimates for emergency decisions.
+
+## Project files
+
+| Path | Contents |
+| --- | --- |
+| [docs/index.html](docs/index.html) | Interactive weather and risk map |
+| [hazard](hazard/README.md) | Python training pipeline, dataset, Flask API and offline demo |
+| [Code walkthrough](Code-walkthrough.md) | Line-by-line explanations |
+| [Cloud deployment guide](Google-Cloud-Lab.md) | Google Cloud setup for the Flask demo |
+
+Retraining updates the Python model file. The interactive map uses a separate embedded copy of the weights.
+
+## Data sources
+
+[Open-Meteo](https://open-meteo.com/) supplies weather data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The dashboard sums hourly rainfall for the 24-hour forecast. District boundaries are adapted from [India Maps Data](https://github.com/udit-001/india-maps-data).

@@ -1,4 +1,4 @@
-# Flood and landslide prediction using risk assessment
+# Flood and Landslide
 
 Build a teaching prototype that answers two questions for one fictional site. How likely is each event tomorrow? How does the number of exposed residents and their vulnerability change the priority score? No live feeds or emergency alerts are connected.
 
